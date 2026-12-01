@@ -1,0 +1,13 @@
+{
+  "name": "animated-story-card",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "mkdir -p dist && cp main.html dist/index.html"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.2",
+    "@netlify/functions": "^3.0.0"
+  }
+}
