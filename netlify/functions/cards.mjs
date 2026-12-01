@@ -74,26 +74,32 @@ export default async (req, context) => {
       createdAt: new Date().toISOString(),
     };
 
-    let cardId = null;
-    for (let attempt = 0; attempt < 5; attempt++) {
-      const candidate = generateCardId();
-      const { modified } = await store.setJSON(candidate, cardData, {
-        onlyIfNew: true,
-      });
-      if (modified) {
+    try {
+      let cardId = null;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const candidate = generateCardId();
+        const existing = await store.getMetadata(candidate);
+        if (existing !== null) continue;
+        await store.setJSON(candidate, cardData);
         cardId = candidate;
         break;
       }
-    }
 
-    if (!cardId) {
+      if (!cardId) {
+        return Response.json(
+          { error: "Could not allocate a card ID. Please retry." },
+          { status: 500 }
+        );
+      }
+
+      return Response.json({ id: cardId }, { status: 201 });
+    } catch (err) {
+      console.error("Failed to save card:", err);
       return Response.json(
-        { error: "Could not allocate a card ID. Please retry." },
+        { error: "Failed to save card to storage." },
         { status: 500 }
       );
     }
-
-    return Response.json({ id: cardId }, { status: 201 });
   }
 
   return Response.json({ error: "Method not allowed" }, { status: 405 });
